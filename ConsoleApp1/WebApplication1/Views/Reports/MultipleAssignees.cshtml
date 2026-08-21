@@ -1,0 +1,29 @@
+﻿@model IEnumerable<WebApplication1.Models.MultipleAssigneeViewModel>
+
+@{
+    ViewData["Title"] = "Multiple Assignees";
+}
+
+<h2>Tickets with Multiple Assignees</h2>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Subject</th>
+            <th>Assignee Count</th>
+            <th>Assigned Employees</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TicketId</td>
+                <td>@item.Subject</td>
+                <td>@item.ActiveAssigneeCount</td>
+                <td>@string.Join(", ", item.Assignees)</td>
+            </tr>
+        }
+    </tbody>
+</table>
