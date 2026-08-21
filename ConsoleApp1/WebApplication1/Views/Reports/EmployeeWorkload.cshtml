@@ -1,0 +1,28 @@
+﻿namespace WebApplication1.ViewModels;
+
+@model IEnumerable<WebApplication1.Models.EmployeeWorkloadViewModel>
+@{
+    ViewData["Title"] = "Employee Workload";
+}
+
+<h2>Employee Workload</h2>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Employee Name</th>
+            <th>Department</th>
+            <th>Unresolved Tickets</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.EmployeeName</td>
+                <td>@item.DepartmentName</td>
+                <td>@item.UnresolvedTicketCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
