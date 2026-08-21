@@ -56,3 +56,5 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 /.idea/
+/ConsoleApp1
+/.vs/IT_ELECTIVE_PREFINALS_PROJECT/v17
