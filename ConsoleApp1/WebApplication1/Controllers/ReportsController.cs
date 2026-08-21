@@ -23,6 +23,8 @@ using WebApplication1.Models;
 
 namespace WebApplication1.Controllers
 {
+feature/user-story-26
+
 [HttpGet]
 public async Task<IActionResult> UnassignedTickets()
 {
@@ -52,6 +54,7 @@ namespace WebApplication1.Controllers
 {
     [Authorize(Roles = "Admin,Manager")] // US 29: Restrict reporting access to Admins & Managers
 main
+
     public class ReportsController : Controller
     {
         private readonly HelpDeskContext _context;
@@ -63,10 +66,23 @@ main
 
 
         // US 25: Reports Dashboard View
+        [HttpGet]
+
+
+        // US 25: Reports Dashboard View
+
         public IActionResult Index()
         {
             return View();
         }
+
+
+        // US 21: Unassigned Tickets Query (Optimized)
+        [HttpGet]
+        public async Task<IActionResult> UnassignedTickets()
+        {
+            var tickets = await _context.Tickets
+                .AsNoTracking()
 
 
         public async Task<IActionResult> UnassignedTickets()
@@ -77,6 +93,7 @@ main
 
                 .AsNoTracking()
 main
+
                 .Where(t => !t.TicketAssignments.Any(ta => ta.UnassignedAt == null))
                 .Select(t => new UnassignedTicketViewModel
                 {
@@ -87,15 +104,26 @@ main
                     Status = t.Status.Name,
                     CreatedAt = t.CreatedAt
                 })
+
+
                 .AsNoTracking()
+
                 .ToListAsync();
 
             return View(tickets);
         }
 
-feature/user-story-25
 
-feature/user-story-23
+        // US 22: Multiple Assignees Query (Optimized)
+        [HttpGet]
+        public async Task<IActionResult> MultipleAssignees()
+        {
+            var tickets = await _context.Tickets
+                .AsNoTracking()
+
+
+
+
 
         // US 22: Multiple Assignees
         public async Task<IActionResult> MultipleAssignees()
@@ -109,6 +137,7 @@ feature/user-story-23
             var tickets = await _context.Tickets
  main
 
+
                 .Where(t => t.TicketAssignments.Count(ta => ta.UnassignedAt == null) > 1)
                 .Select(t => new MultipleAssigneeViewModel
                 {
@@ -120,14 +149,19 @@ feature/user-story-23
                         .Select(ta => ta.Employee.FirstName + " " + ta.Employee.LastName)
                         .ToList()
                 })
+
+
                 .AsNoTracking()
 
               main
+
 
                 .ToListAsync();
 
             return View(tickets);
         }
+
+
 
 
 
@@ -138,12 +172,16 @@ feature/user-story-23
             var tickets = await _context.Tickets
 
 
+
         [HttpGet]
         public async Task<IActionResult> PrimaryAssignees()
         {
             var tickets = await _context.Tickets
                 .AsNoTracking()
+ feature/user-story-26
+
               main
+
 
                 .Select(t => new PrimaryAssigneeViewModel
                 {
@@ -155,10 +193,13 @@ feature/user-story-23
                         .FirstOrDefault() ?? "Unassigned"
                 })
 
+
+
                 .AsNoTracking()
 
 
                 .AsNoTracking()
+
 
 
 
@@ -166,6 +207,9 @@ feature/user-story-23
 
             return View(tickets);
         }
+
+
+        // US 24: Category Hierarchy Query (Optimized)
 
 
         // US 24: Category Hierarchy Query & View
@@ -176,11 +220,13 @@ feature/user-story-23
     }
 
 
+
         [HttpGet]
         public async Task<IActionResult> CategoryHierarchy()
         {
             var categories = await _context.Categories
-                .AsNoTracking()
+
+
 
                 .Select(c => new CategoryHierarchyViewModel
                 {
@@ -189,7 +235,10 @@ feature/user-story-23
                     ParentCategoryName = c.ParentCategory != null ? c.ParentCategory.Name : "Root Category"
                 })
 
+
+
                 .AsNoTracking()
+
 
 
                 .ToListAsync();
@@ -197,7 +246,11 @@ feature/user-story-23
             return View(categories);
         }
 
+
+        // Employee Workload Query (Optimized)
+=======
     }
+
 
 
         [HttpGet]
@@ -220,6 +273,8 @@ feature/user-story-23
             return View(workload);
         }
     }
+
+=======
 main
 
 }
