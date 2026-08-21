@@ -1,4 +1,3 @@
-
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
@@ -6,9 +5,6 @@ using WebApplication1.Models;
 
 namespace WebApplication1.Controllers
 {
-
-
-﻿// US 21: Unassigned Tickets Query
 [HttpGet]
 public async Task<IActionResult> UnassignedTickets()
 {
@@ -47,10 +43,18 @@ main
             _context = context;
         }
 
-        // US 21: Unassigned Tickets
+
+        // US 25: Reports Dashboard View
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+
         public async Task<IActionResult> UnassignedTickets()
         {
             var tickets = await _context.Tickets
+
 
 
                 .AsNoTracking()
@@ -71,16 +75,22 @@ main
             return View(tickets);
         }
 
+feature/user-story-25
+
 feature/user-story-23
+
         // US 22: Multiple Assignees
         public async Task<IActionResult> MultipleAssignees()
         {
             var tickets = await _context.Tickets
+ feature/user-story-25
+
 
         public async Task<IActionResult> MultipleAssignees()
         {
             var tickets = await _context.Tickets
  main
+
                 .Where(t => t.TicketAssignments.Count(ta => ta.UnassignedAt == null) > 1)
                 .Select(t => new MultipleAssigneeViewModel
                 {
@@ -93,11 +103,15 @@ feature/user-story-23
                         .ToList()
                 })
                 .AsNoTracking()
+
               main
+
                 .ToListAsync();
 
             return View(tickets);
         }
+
+
 
 
         // US 23: Primary Assignee Query & View
@@ -105,12 +119,14 @@ feature/user-story-23
         {
             var tickets = await _context.Tickets
 
+
         [HttpGet]
         public async Task<IActionResult> PrimaryAssignees()
         {
             var tickets = await _context.Tickets
                 .AsNoTracking()
               main
+
                 .Select(t => new PrimaryAssigneeViewModel
                 {
                     TicketId = t.Id,
@@ -124,10 +140,20 @@ feature/user-story-23
                 .AsNoTracking()
 
 
+                .AsNoTracking()
+
+
+
                 .ToListAsync();
 
             return View(tickets);
         }
+
+
+        // US 24: Category Hierarchy Query & View
+        public async Task<IActionResult> CategoryHierarchy()
+        {
+            var categories = await _context.Categories
 
     }
 
@@ -137,16 +163,24 @@ feature/user-story-23
         {
             var categories = await _context.Categories
                 .AsNoTracking()
+
                 .Select(c => new CategoryHierarchyViewModel
                 {
                     CategoryId = c.Id,
                     CategoryName = c.Name,
                     ParentCategoryName = c.ParentCategory != null ? c.ParentCategory.Name : "Root Category"
                 })
+
+                .AsNoTracking()
+
+
                 .ToListAsync();
 
             return View(categories);
         }
+
+    }
+
 
         [HttpGet]
         public async Task<IActionResult> EmployeeWorkload()
