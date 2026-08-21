@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Reports Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Reports Dashboard</h1>
+    <p class="text-muted">Select a report below to view detailed analytics and workload metrics.</p>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4 mt-2">
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Unassigned Tickets</h5>
+                    <p class="card-text">View all tickets that currently have no active assignees.</p>
+                    <a asp-action="UnassignedTickets" class="btn btn-outline-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Multiple Assignees</h5>
+                    <p class="card-text">View tickets assigned to more than one active employee.</p>
+                    <a asp-action="MultipleAssignees" class="btn btn-outline-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Primary Assignees</h5>
+                    <p class="card-text">Overview of tickets with designated primary assignees.</p>
+                    <a asp-action="PrimaryAssignees" class="btn btn-outline-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Category Hierarchy</h5>
+                    <p class="card-text">View ticket categories mapped to their respective parent categories.</p>
+                    <a asp-action="CategoryHierarchy" class="btn btn-outline-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">Employee Workload</h5>
+                    <p class="card-text">Check active unresolved ticket counts per employee and department.</p>
+                    <a asp-action="EmployeeWorkload" class="btn btn-outline-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

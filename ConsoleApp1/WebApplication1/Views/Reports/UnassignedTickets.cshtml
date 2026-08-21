@@ -1,0 +1,33 @@
+﻿@model IEnumerable<WebApplication1.Models.UnassignedTicketViewModel>
+
+@{
+    ViewData["Title"] = "Unassigned Tickets";
+}
+
+<h2>Unassigned Tickets Report</h2>
+
+<table class="table table-striped table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Subject</th>
+            <th>Customer Name</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ticket in Model)
+        {
+            <tr>
+                <td>@ticket.TicketId</td>
+                <td>@ticket.Subject</td>
+                <td>@ticket.CustomerName</td>
+                <td>@ticket.Priority</td>
+                <td>@ticket.Status</td>
+                <td>@ticket.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>
