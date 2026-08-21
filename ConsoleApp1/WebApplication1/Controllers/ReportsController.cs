@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
-using WebApplication1.Models;
+using WebApplication1.Models; 
 
 namespace WebApplication1.Controllers
 {
@@ -16,13 +16,7 @@ namespace WebApplication1.Controllers
             _context = context;
         }
 
-        [HttpGet]
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-        [HttpGet]
+        // US 21: Unassigned Tickets
         public async Task<IActionResult> UnassignedTickets()
         {
             var tickets = await _context.Tickets
@@ -37,12 +31,12 @@ namespace WebApplication1.Controllers
                     Status = t.Status.Name,
                     CreatedAt = t.CreatedAt
                 })
+                .AsNoTracking()
                 .ToListAsync();
 
             return View(tickets);
         }
 
-        [HttpGet]
         public async Task<IActionResult> MultipleAssignees()
         {
             var tickets = await _context.Tickets
