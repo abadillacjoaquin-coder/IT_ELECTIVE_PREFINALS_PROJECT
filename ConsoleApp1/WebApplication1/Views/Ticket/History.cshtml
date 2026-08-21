@@ -1,0 +1,43 @@
+﻿@model IEnumerable<WebApplication1.Models.TicketAuditLog>
+@{
+    var ticket = ViewBag.Ticket as WebApplication1.Models.Ticket;
+    ViewData["Title"] = "Audit History";
+}
+
+<div class="container mt-4">
+    <h2>Audit History for Ticket #@ticket?.TicketId - @ticket?.Title</h2>
+    <a asp-action="Details" asp-route-id="@ticket?.TicketId" class="btn btn-secondary mb-3 mt-2">Back to Ticket Details</a>
+
+    <table class="table table-bordered table-striped mt-2">
+        <thead>
+            <tr>
+                <th>Timestamp (UTC)</th>
+                <th>Field Changed</th>
+                <th>Old Value</th>
+                <th>New Value</th>
+                <th>Changed By</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td>@log.ChangedAt.ToString("g")</td>
+                        <td><span class="badge bg-info text-dark">@log.FieldChanged</span></td>
+                        <td class="text-muted">@(string.IsNullOrEmpty(log.OldValue) ? "N/A" : log.OldValue)</td>
+                        <td class="fw-bold">@log.NewValue</td>
+                        <td>@log.ChangedBy</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No audit logs found for this ticket.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
