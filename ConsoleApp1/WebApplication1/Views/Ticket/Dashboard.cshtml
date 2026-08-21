@@ -1,0 +1,67 @@
+﻿@model WebApplication1.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Analytics Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>Help Desk Analytics Dashboard</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary mb-4 mt-2">Back to Ticket List</a>
+
+    <div class="row text-center mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white p-3">
+                <h4>Total Tickets</h4>
+                <p class="display-6 fw-bold m-0">@Model.TotalTickets</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark p-3">
+                <h4>Open Tickets</h4>
+                <p class="display-6 fw-bold m-0">@Model.OpenTickets</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white p-3">
+                <h4>Closed Tickets</h4>
+                <p class="display-6 fw-bold m-0">@Model.ClosedTickets</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white p-3">
+                <h4>High Priority</h4>
+                <p class="display-6 fw-bold m-0">@Model.HighPriorityTickets</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Status Breakdown</h5>
+                <ul class="list-group list-group-flush mt-2">
+                    @foreach (var kvp in Model.TicketsByStatus)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @kvp.Key
+                            <span class="badge bg-secondary rounded-pill">@kvp.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5>Priority Breakdown</h5>
+                <ul class="list-group list-group-flush mt-2">
+                    @foreach (var kvp in Model.TicketsByPriority)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @kvp.Key
+                            <span class="badge bg-secondary rounded-pill">@kvp.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
