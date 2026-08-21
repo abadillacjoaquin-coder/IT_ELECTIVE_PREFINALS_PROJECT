@@ -1,3 +1,4 @@
+
 ﻿// US 21: Unassigned Tickets Query
 [HttpGet]
 public async Task<IActionResult> UnassignedTickets()
@@ -17,4 +18,120 @@ public async Task<IActionResult> UnassignedTickets()
         .ToListAsync();
 
     return View(tickets);
+=======
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApplication1.Data;
+using WebApplication1.Models; 
+
+namespace WebApplication1.Controllers
+{
+    [Authorize(Roles = "Admin,Manager")] // US 29: Restrict reporting access to Admins & Managers
+    public class ReportsController : Controller
+    {
+        private readonly HelpDeskContext _context;
+
+        public ReportsController(HelpDeskContext context)
+        {
+            _context = context;
+        }
+
+        // US 21: Unassigned Tickets
+        public async Task<IActionResult> UnassignedTickets()
+        {
+            var tickets = await _context.Tickets
+                .AsNoTracking()
+                .Where(t => !t.TicketAssignments.Any(ta => ta.UnassignedAt == null))
+                .Select(t => new UnassignedTicketViewModel
+                {
+                    TicketId = t.Id,
+                    Subject = t.Subject,
+                    CustomerName = t.Customer.CompanyName,
+                    Priority = t.Priority.Name,
+                    Status = t.Status.Name,
+                    CreatedAt = t.CreatedAt
+                })
+                .AsNoTracking()
+                .ToListAsync();
+
+            return View(tickets);
+        }
+
+        public async Task<IActionResult> MultipleAssignees()
+        {
+            var tickets = await _context.Tickets
+                .AsNoTracking()
+                .Where(t => t.TicketAssignments.Count(ta => ta.UnassignedAt == null) > 1)
+                .Select(t => new MultipleAssigneeViewModel
+                {
+                    TicketId = t.Id,
+                    Subject = t.Subject,
+                    ActiveAssigneeCount = t.TicketAssignments.Count(ta => ta.UnassignedAt == null),
+                    Assignees = t.TicketAssignments
+                        .Where(ta => ta.UnassignedAt == null)
+                        .Select(ta => ta.Employee.FirstName + " " + ta.Employee.LastName)
+                        .ToList()
+                })
+                .ToListAsync();
+
+            return View(tickets);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> PrimaryAssignees()
+        {
+            var tickets = await _context.Tickets
+                .AsNoTracking()
+                .Select(t => new PrimaryAssigneeViewModel
+                {
+                    TicketId = t.Id,
+                    Subject = t.Subject,
+                    PrimaryAssignee = t.TicketAssignments
+                        .Where(ta => ta.IsPrimary == 1 && ta.UnassignedAt == null)
+                        .Select(ta => ta.Employee.FirstName + " " + ta.Employee.LastName)
+                        .FirstOrDefault() ?? "Unassigned"
+                })
+                .ToListAsync();
+
+            return View(tickets);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CategoryHierarchy()
+        {
+            var categories = await _context.Categories
+                .AsNoTracking()
+                .Select(c => new CategoryHierarchyViewModel
+                {
+                    CategoryId = c.Id,
+                    CategoryName = c.Name,
+                    ParentCategoryName = c.ParentCategory != null ? c.ParentCategory.Name : "Root Category"
+                })
+                .ToListAsync();
+
+            return View(categories);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EmployeeWorkload()
+        {
+            var workload = await _context.Employees
+                .AsNoTracking()
+                .Where(e => e.IsActive == 1)
+                .Select(e => new EmployeeWorkloadViewModel
+                {
+                    EmployeeName = e.FirstName + " " + e.LastName,
+                    DepartmentName = e.Department.Name,
+                    UnresolvedTicketCount = _context.TicketAssignments
+                        .Where(ta => ta.EmployeeId == e.Id && ta.UnassignedAt == null)
+                        .Select(ta => ta.Ticket)
+                        .Count(t => t.Status.IsClosed == 0)
+                })
+                .ToListAsync();
+
+            return View(workload);
+        }
+    }
+main
 }

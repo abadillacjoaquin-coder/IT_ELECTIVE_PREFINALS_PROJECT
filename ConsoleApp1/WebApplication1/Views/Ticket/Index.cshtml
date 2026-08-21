@@ -1,9 +1,75 @@
-﻿<div class="d-flex justify-content-between align-items-center mt-3">
-    <h2>Help Desk Tickets</h2>
-    <a asp-action="Create" class="btn btn-success">+ Create Ticket</a>
+﻿@using WebApplication1.Models
+@model IEnumerable<WebApplication1.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Tickets";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+        <h2>Help Desk Tickets</h2>
+        <a asp-action="Create" class="btn btn-success">+ Create Ticket</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="BulkUpdate" method="post">
+        <div class="d-flex gap-2 mb-3">
+            <button type="submit" name="bulkAction" value="Close" class="btn btn-outline-danger btn-sm">Bulk Close</button>
+            <button type="submit" name="bulkAction" value="HighPriority" class="btn btn-outline-warning btn-sm">Set High Priority</button>
+        </div>
+
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)" /></th>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>SLA Due Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model)
+                {
+                    var dueDate = SlaHelper.CalculateDueDate(ticket.CreatedAt, ticket.Priority);
+                    var overdue = SlaHelper.IsOverdue(ticket.CreatedAt, ticket.Priority);
+
+                    <tr>
+                        <td><input type="checkbox" name="selectedTicketIds" value="@ticket.TicketId" class="ticket-select" /></td>
+                        <td>@ticket.TicketId</td>
+                        <td>@ticket.Title</td>
+                        <td>@ticket.Priority</td>
+                        <td><span class="badge bg-secondary">@ticket.Status</span></td>
+                        <td>
+                            @dueDate.ToString("g")
+                            @if (overdue && ticket.Status != "Closed")
+                            {
+                                <span class="badge bg-danger ms-1">Overdue</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-primary">Details</a>
+                            <a asp-action="Assign" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-secondary">Assign</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
 </div>
 
-<td>
-    <a asp-action="Details" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-primary">Details</a>
-    <a asp-action="Assign" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-secondary">Assign</a>
-</td>
+<script>
+    function toggleSelectAll(master) {
+        var checkboxes = document.querySelectorAll('.ticket-select');
+        checkboxes.forEach(cb => cb.checked = master.checked);
+    }
+</script>

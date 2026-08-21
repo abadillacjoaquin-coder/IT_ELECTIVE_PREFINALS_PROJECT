@@ -94,5 +94,71 @@ namespace WebApplication1.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult AddComment(int ticketId, string commentText)
+        {
+            var ticket = SampleTickets.FirstOrDefault(t => t.TicketId == ticketId);
+            if (ticket != null && !string.IsNullOrWhiteSpace(commentText))
+            {
+                ticket.Comments.Add(new TicketComment
+                {
+                    CommentId = ticket.Comments.Count + 1,
+                    TicketId = ticketId,
+                    CommentText = commentText,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            return RedirectToAction(nameof(Details), new { id = ticketId });
+        }
+        public IActionResult UploadAttachment(int ticketId)
+        {
+            var ticket = SampleTickets.FirstOrDefault(t => t.TicketId == ticketId);
+            if (ticket == null) return NotFound();
+
+            ViewBag.TicketId = ticketId;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult UploadAttachment(int ticketId, IFormFile file)
+        {
+            if (file != null && file.Length > 0)
+            {
+                // Mock upload logic for UI prototype
+                TempData["SuccessMessage"] = $"File '{file.FileName}' attached successfully.";
+                return RedirectToAction(nameof(Details), new { id = ticketId });
+            }
+
+            ModelState.AddModelError("", "Please select a valid file to upload.");
+            ViewBag.TicketId = ticketId;
+            return View();
+        }
+
+        public IActionResult Index(string searchString, string statusFilter)
+        {
+
+            IQueryable<Ticket> query = SampleTickets.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                query = query.Where(t => t.Title.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                                         t.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(statusFilter))
+            {
+                query = query.Where(t => t.Status.Equals(statusFilter, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var model = query.ToList();
+
+            ViewBag.SearchString = searchString;
+            ViewBag.StatusFilter = statusFilter;
+
+            return View(model);
+        }
     }
 }
